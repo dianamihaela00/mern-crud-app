@@ -6,6 +6,8 @@ const Home = () => {
   const [todos, setTodos] = useState([]);
   const token = localStorage.getItem("token");
   const [message, setMessage] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [editingText, setEditingText] = useState("");
 
   useEffect(() => {
     const getTodos = async () => {
@@ -40,7 +42,7 @@ const Home = () => {
       if (response.ok) {
         const data = await response.json();
         setMessage(data.message);
-        setTimeout(() => setMessage(""), 3000); // dispare după 3 secunde
+        setTimeout(() => setMessage(""), 3000);
 
         const getTodos = await fetch("http://localhost:3001/api/read-todos", {
           method: "GET",
@@ -61,9 +63,8 @@ const Home = () => {
     setTodo("");
   };
 
-  const handleEdit = async (todoId) => {
-    const updatedTodo = prompt("Update your entry");
-    if (!updatedTodo) return;
+  const handleSaveEdit = async (todoId) => {
+    if (!editingText) return;
 
     const response = await fetch(`http://localhost:3001/api/update-todo/${todoId}`, {
       method: "PATCH",
@@ -71,18 +72,21 @@ const Home = () => {
         authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ updatedTodo }),
+      body: JSON.stringify({ updatedTodo: editingText }),
     });
 
     const data = await response.json();
     setMessage(data.message);
-    setTimeout(() => setMessage(""), 3000); // dispare după 3 secunde
+    setTimeout(() => setMessage(""), 3000);
 
     setTodos(prev =>
       prev.map(todo =>
-        todo._id === todoId ? { ...todo, todo: updatedTodo } : todo
+        todo._id === todoId ? { ...todo, todo: editingText } : todo
       )
     );
+
+    setEditingId(null);
+    setEditingText("");
   };
 
   const handleDelete = async (todoId) => {
@@ -96,7 +100,7 @@ const Home = () => {
 
     const data = await response.json();
     setMessage(data.message);
-    setTimeout(() => setMessage(""), 3000); // dispare după 3 secunde
+    setTimeout(() => setMessage(""), 3000);
 
     setTodos(prev => prev.filter(todo => todo._id !== todoId));
   };
@@ -109,6 +113,7 @@ const Home = () => {
   return (
     <div className="home-container">
       {message && <div className="custom-message">{message}</div>}
+
       <form onSubmit={handleSubmit} className="todo-form">
         <input
           type="text"
@@ -121,11 +126,39 @@ const Home = () => {
 
       {todos.map((todo) => (
         <div key={todo._id} className="todo-item">
-          <div className="todo-text">{todo.todo}</div>
-          <div className="todo-actions">
-            <button onClick={() => handleEdit(todo._id)}>Edit</button>
-            <button onClick={() => handleDelete(todo._id)}>Delete</button>
-          </div>
+          {editingId === todo._id ? (
+            <>
+              <input
+                type="text"
+                className="todo-edit-input"
+                value={editingText}
+                onChange={(e) => setEditingText(e.target.value)}
+              />
+              <div className="todo-actions">
+                <button className="save-btn" onClick={() => handleSaveEdit(todo._id)}>
+                  Save
+                </button>
+                <button className="cancel-btn" onClick={() => setEditingId(null)}>
+                  Cancel
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="todo-text">{todo.todo}</div>
+              <div className="todo-actions">
+                <button
+                  onClick={() => {
+                    setEditingId(todo._id);
+                    setEditingText(todo.todo);
+                  }}
+                >
+                  Edit
+                </button>
+                <button onClick={() => handleDelete(todo._id)}>Delete</button>
+              </div>
+            </>
+          )}
         </div>
       ))}
 
