@@ -11,9 +11,9 @@ router.post("/create-todo", verifyToken, async (req, res) => {
     try {
       const newTodo = new TodoModel({ todo, userId });
       await newTodo.save();
-      res.status(200).json({ message: "Todo created successfully" });
+      res.status(200).json({ message: "Entry created successfully" });
     } catch (error) {
-      res.status(500).json({ message: "Error creating todo", error });
+      res.status(500).json({ message: "Error creating entry", error });
     }
 });
   
@@ -23,9 +23,9 @@ router.get("/read-todos", verifyToken, async (req, res) => {
     
     try {
         const todos = await TodoModel.find({userId: userId});
-        res.status(200).json({ message: "Todo retreived successfully", todos });
+        res.status(200).json({ message: "Entry retreived successfully", todos });
     } catch (error) {
-        res.status(500).json({ message: "Error creating todo", error });
+        res.status(500).json({ message: "Error creating entry", error });
     }
 });
 
@@ -35,9 +35,9 @@ router.patch("/update-todo/:id", verifyToken, async(req, res) => {
 
     try {
         await TodoModel.findByIdAndUpdate(todoId, { todo: updatedTodo });
-        res.status(200).json({ message: "Todo updated successfully" });
+        res.status(200).json({ message: "Entry updated successfully" });
     } catch (error) {
-        res.status(500).json({ message: "Error creating todo", error });
+        res.status(500).json({ message: "Error creating entry", error });
     }
 });
 
@@ -47,9 +47,9 @@ router.delete("/delete-todo/:id", verifyToken, async(req, res) => {
 
     try {
         await TodoModel.findOneAndDelete({_id: todoId});
-        res.status(200).json({ message: "Todo deleted successfully" });
+        res.status(200).json({ message: "Entry deleted successfully" });
     } catch (error) {
-        res.status(500).json({ message: "Error creating todo", error });
+        res.status(500).json({ message: "Error creating entry", error });
     }
 });
 
