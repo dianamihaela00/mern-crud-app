@@ -29,12 +29,12 @@ Before running the application, make sure you have the following software instal
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/your-username/mern-todo-app.git
+   git clone https://github.com/your-username/mern-crud-app.git
    
 2. Install dependencies:
 
    ```bash
-   cd mern-todo-app
+   cd mern-crud-app
    npm install
 
 3. Set up environment variables:
@@ -44,12 +44,12 @@ Before running the application, make sure you have the following software instal
 
    ```bash
    MONGODB_URI=<your-mongodb-uri>
-   JWT_SECRET=<your-jwt-secret>
+   JWT_SECRET_KEY=<your-jwt-secret>
  
 4. Start the development server:
 
    ```bash
-   npm run dev
+   npm start
    
 5. Open your web browser and access the application at http://localhost:3000.
 
